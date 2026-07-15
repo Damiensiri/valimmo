@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bien</title>
 
-<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -94,6 +93,9 @@ h1{margin-top:40px;margin-bottom:6px;}
 }
 
 .accordion-toggle{
+  width:100%;
+  border:0;
+  background:transparent;
   text-align:center;
   color:#0a66c2;
   cursor:pointer;
@@ -136,7 +138,11 @@ p{white-space:pre-line;}
   font-size:40px;
   color:#fff;
   cursor:pointer;
+  border:0;
+  background:transparent;
 }
+
+.diagnostic{border:0;background:transparent;cursor:pointer;font:inherit;}
 
 @media(max-width:768px){
   .main-image{height:300px;}
@@ -168,9 +174,9 @@ p{white-space:pre-line;}
 
 <div class="infos"></div>
 
-<div class="accordion-toggle" onclick="toggleInfos()">
+<button class="accordion-toggle" id="infoToggle" type="button">
 <span id="toggleIcon">+</span> Charges & DPE
-</div>
+</button>
 
 <div id="moreInfos">
   <div class="infos extra-infos"></div>
@@ -178,18 +184,18 @@ p{white-space:pre-line;}
 </div>
 
 <h3>Description</h3>
-<p></p>
+<p id="description"></p>
 
 </div>
 
 <div id="footer"></div>
 
 <div id="imageModal">
-<span class="closeModal" onclick="closeModal()">×</span>
+<button class="closeModal" id="closeModalButton" type="button" aria-label="Fermer">×</button>
 <img id="modalImg">
 </div>
 
-<script>
+<script type="text/plain" data-legacy-sheet-code>
 document.addEventListener("DOMContentLoaded",function(){
 
 fetch("components/header.html")
@@ -378,6 +384,8 @@ icon.innerText="−";
 }
 }
 </script>
+
+<script type="module" src="js/detail.js"></script>
 
 <script src="components/header.js"></script>
 </body>

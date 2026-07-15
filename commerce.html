@@ -40,6 +40,8 @@ h1{
 
 .tab{
   padding:10px 0;
+  border:0;
+  background:transparent;
   cursor:pointer;
   font-size:16px;
   color:#555;
@@ -120,90 +122,23 @@ h1{
 </style>
 </head>
 
-<body>
+<body data-category="commerce">
 
 <div id="header"></div>
 
 <h1>Nos commerces</h1>
 
 <div class="tabs">
-  <div class="tab active" onclick="filterTransaction('all',this)">Tous</div>
-  <div class="tab" onclick="filterTransaction('Location',this)">Location</div>
-  <div class="tab" onclick="filterTransaction('Vente',this)">Vente</div>
+  <button class="tab active" data-filter="all" type="button">Tous</button>
+  <button class="tab" data-filter="location" type="button">Location</button>
+  <button class="tab" data-filter="vente" type="button">Vente</button>
 </div>
 
 <div class="grid" id="listings"></div>
 
 <div id="footer"></div>
 
-<script>
-
-/* HEADER */
-fetch("components/header.html")
-  .then(res => res.text())
-  .then(data => {
-    document.getElementById("header").innerHTML = data;
-  });
-
-/* FOOTER */
-fetch("components/footer.html")
-  .then(res => res.text())
-  .then(data => {
-    document.getElementById("footer").innerHTML = data;
-  });
-
-let commerces=[];
-
-/* DATA */
-fetch("data.json")
-.then(r=>r.json())
-.then(data=>{
-  // 🔥 visible uniquement
-  commerces = data.filter(b => b.visible === "TRUE");
-  display(commerces);
-});
-
-function display(list){
-  const container = document.getElementById("listings");
-  container.innerHTML="";
-  list.forEach(b=>{
-
-    let prixAffiche = "";
-    if(b.transaction === "Location"){
-      prixAffiche = b.loyer + " € / mois";
-    } else {
-      prixAffiche = b.prix + " €";
-    }
-
-    container.innerHTML+=`
-      <div class="card" onclick="location.href='bien.html?id=${b.id}'">
-        <img src="${b.images[0]}">
-        <div class="card-content">
-          <h3>${b.titre}</h3>
-
-          <p class="city">
-            <img src="assets/loca.svg">
-            ${b.ville}
-          </p>
-
-          <p class="price">${prixAffiche}</p>
-
-          <div class="hint">Cliquer pour voir le bien</div>
-        </div>
-      </div>
-    `;
-  });
-}
-
-function filterTransaction(type,el){
-  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
-  el.classList.add("active");
-
-  if(type==="all") display(commerces);
-  else display(commerces.filter(b=>b.transaction===type));
-}
-
-</script>
+<script type="module" src="js/catalog.js"></script>
 
 <script src="components/header.js"></script>
 
