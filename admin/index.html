@@ -29,7 +29,19 @@
         <label>E-mail<input name="email" type="email" autocomplete="username" required></label>
         <label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label>
         <button class="button primary" type="submit">Se connecter</button>
+        <button id="forgotPasswordButton" class="button ghost" type="button">Mot de passe oublié</button>
         <p id="loginMessage" class="message" role="status"></p>
+      </form>
+    </section>
+
+    <section id="resetPanel" class="panel auth hidden">
+      <h1>Nouveau mot de passe</h1>
+      <p>Choisissez le nouveau mot de passe de votre accès Valimmo.</p>
+      <form id="resetForm">
+        <label>Nouveau mot de passe<input name="password" type="password" minlength="8" autocomplete="new-password" required></label>
+        <label>Confirmer le mot de passe<input name="confirmation" type="password" minlength="8" autocomplete="new-password" required></label>
+        <button class="button primary" type="submit">Enregistrer le mot de passe</button>
+        <p id="resetMessage" class="message" role="status"></p>
       </form>
     </section>
 

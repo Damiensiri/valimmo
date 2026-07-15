@@ -4,6 +4,7 @@ import { listProperties, saveProperty, deleteProperty } from "../js/properties.j
 const $ = (selector) => document.querySelector(selector);
 const setupPanel = $("#setupPanel");
 const loginPanel = $("#loginPanel");
+const resetPanel = $("#resetPanel");
 const appPanel = $("#appPanel");
 const logoutButton = $("#logoutButton");
 const dialog = $("#propertyDialog");
@@ -34,14 +35,21 @@ async function boot() {
   if (!supabase) { show(setupPanel); return; }
   const { data } = await supabase.auth.getSession();
   await updateSession(data.session);
-  supabase.auth.onAuthStateChange((_event, session) => updateSession(session));
+  supabase.auth.onAuthStateChange((event, session) => {
+    if (event === "PASSWORD_RECOVERY") showResetPanel();
+    else updateSession(session);
+  });
 }
 
 async function updateSession(session) {
-  hide(loginPanel); hide(appPanel); hide(logoutButton);
+  hide(loginPanel); hide(resetPanel); hide(appPanel); hide(logoutButton);
   if (!session) { show(loginPanel); return; }
   show(appPanel); show(logoutButton);
   await loadProperties();
+}
+
+function showResetPanel() {
+  hide(loginPanel); hide(appPanel); hide(logoutButton); show(resetPanel);
 }
 
 async function loadProperties() {
@@ -100,6 +108,29 @@ $("#loginForm").addEventListener("submit", async event => {
   const values = new FormData(event.currentTarget);
   const { error } = await supabase.auth.signInWithPassword({ email: values.get("email"), password: values.get("password") });
   message("#loginMessage", error ? error.message : "");
+});
+
+$("#forgotPasswordButton").addEventListener("click", async () => {
+  const email = $("#loginForm").elements.namedItem("email").value.trim();
+  if (!email) { message("#loginMessage", "Saisissez d’abord votre adresse e-mail."); return; }
+  message("#loginMessage", "Envoi du lien…");
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: "https://damiensiri.github.io/valimmo/admin/"
+  });
+  message("#loginMessage", error ? error.message : "Un lien vient de vous être envoyé par e-mail.");
+});
+
+$("#resetForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const password = event.currentTarget.elements.namedItem("password").value;
+  const confirmation = event.currentTarget.elements.namedItem("confirmation").value;
+  if (password !== confirmation) { message("#resetMessage", "Les deux mots de passe sont différents."); return; }
+  message("#resetMessage", "Enregistrement…");
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) { message("#resetMessage", error.message); return; }
+  message("#resetMessage", "Mot de passe modifié.");
+  history.replaceState({}, "", location.pathname);
+  await updateSession((await supabase.auth.getSession()).data.session);
 });
 
 logoutButton.addEventListener("click", () => supabase.auth.signOut());
