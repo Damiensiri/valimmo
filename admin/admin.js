@@ -26,7 +26,13 @@ async function uploadFile(file, folder) {
   if (!file) return null;
   const extension = file.name.split(".").pop().toLowerCase();
   const path = `${folder}/${crypto.randomUUID()}.${extension}`;
-  const { error } = await supabase.storage.from("property-media").upload(path, file, { cacheControl: "31536000", upsert: false });
+  const content = await file.arrayBuffer();
+  if (!content.byteLength) throw new Error(`Le fichier ${file.name} est vide.`);
+  const { error } = await supabase.storage.from("property-media").upload(path, content, {
+    cacheControl: "31536000",
+    contentType: file.type || "application/octet-stream",
+    upsert: false
+  });
   if (error) throw error;
   return supabase.storage.from("property-media").getPublicUrl(path).data.publicUrl;
 }
